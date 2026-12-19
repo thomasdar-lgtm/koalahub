@@ -21,7 +21,7 @@ private const val PAGES = "https://thomasdar-lgtm.github.io"
 
 object Catalogue {
     /** Koalahub lui-même : jamais affiché dans la grille, toujours mis à jour en dernier. */
-    val hub = App("koalahub", "Koalahub", R.drawable.ic_avant, "koalahub", BuildConfig.APPLICATION_ID, "Koalahub.apk")
+    val hub = App("koalahub", "Koalahub", R.drawable.logo_koalahub, "koalahub", BuildConfig.APPLICATION_ID, "Koalahub.apk")
 
     val applis = listOf(
         App("koalagenda", "Koalagenda", R.drawable.logo_koalagenda, "koalagenda", "com.koala.koalagenda", "Koalagenda.apk"),

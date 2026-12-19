@@ -1,0 +1,57 @@
+"""Vrai essai : Koalahub met a jour deux applis sur un telephone virtuel. Compte les demandes d'Android."""
+import re, subprocess, time, os
+os.makedirs('rapport', exist_ok=True)
+J=open('rapport/journal.txt','w')
+def log(*a):
+    t=' '.join(map(str,a)); print(t, flush=True); J.write(t+'\n'); J.flush()
+def sh(c, t=120):
+    r=subprocess.run(['adb','shell',c],capture_output=True,text=True,timeout=t); return r.stdout+r.stderr
+def adb(*a): r=subprocess.run(['adb',*a],capture_output=True,text=True); return (r.stdout+r.stderr).strip()
+n=0
+def photo(nom):
+    global n; n+=1
+    open(f'rapport/{n:02d}-{nom}.png','wb').write(subprocess.run(['adb','exec-out','screencap','-p'],capture_output=True).stdout)
+def noeuds():
+    sh('rm -f /sdcard/u.xml'); sh('uiautomator dump /sdcard/u.xml'); x=sh('cat /sdcard/u.xml'); r=[]
+    for m in re.finditer(r'<node [^>]*>',x):
+        g=lambda k:(re.search(k+r'="([^"]*)"',m[0]) or ['',''])[1]
+        b=list(map(int,re.findall(r'\d+',g('bounds')))) or [0,0,0,0]
+        r.append((g('text'),g('content-desc'),g('package'),((b[0]+b[2])//2,(b[1]+b[3])//2)))
+    return r
+def touche(*textes, paquet=None):
+    for t,d,p,(x,y) in noeuds():
+        if (t in textes or d in textes) and (paquet is None or paquet in p): sh(f'input tap {x} {y}'); return t or d
+def version(p): return (re.search(r'versionName=(\S+)',sh(f'dumpsys package {p}')) or [0,'absente'])[1]
+def source(p): return (re.search(r'installerPackageName=(\S+)',sh(f'dumpsys package {p}')) or [0,'?'])[1]
+H='com.koala.hub'; A='com.koala.ants'; B='com.koala.air'
+def etat(): log('  Koalants',version(A),'('+source(A)+')','| Koalair',version(B),'('+source(B)+')')
+def tour(nom, attendues):
+    sh(f'am force-stop {H}'); sh(f'am start -n {H}/.MainActivity'); time.sleep(12); photo(nom+'-accueil')
+    log(nom,': touche',touche('Tout installer','Installer')); dem=0; fin=time.time()+150
+    while time.time()<fin:
+        time.sleep(2); ns=noeuds(); tx=[a for a,*_ in ns]
+        if any('packageinstaller' in p for _,_,p,_ in ns):
+            photo(nom+'-demande'); b=touche('Update','Install','UPDATE','INSTALL','Update anyway',paquet='packageinstaller')
+            if b: dem+=1; log('  demande Android, touche',b); time.sleep(4)
+            else: log('  ecran Android sans bouton connu',[t for t in tx if t])
+        elif any(t in ("C'est à jour","Terminé","C&apos;est à jour","C&#39;est à jour") for t in tx): break
+    photo(nom+'-fin'); log('  textes :',[t for t in tx if t][:14]); log('  demandes :',dem,'attendues :',attendues); etat(); return dem
+log('Android',sh('getprop ro.build.version.release').strip())
+log('hub',adb('install','-r','hub.apk')); log('ants (telephone)',adb('install','ants.apk')); log('air (telephone)',adb('install','air.apk'))
+sh(f'appops set {H} REQUEST_INSTALL_PACKAGES allow'); sh(f'pm grant {H} android.permission.POST_NOTIFICATIONS'); etat()
+tour('1-premiere-fois',2)
+log('Remise des anciennes versions, comme si Koalahub les avait installees')
+log(sh(f'pm uninstall {A}').strip(), sh(f'pm uninstall {B}').strip())
+log(adb('install','-i',H,'ants.apk')); log(adb('install','-i',H,'air.apk')); etat()
+tour('2-fois-suivantes',0)
+log('Appli absente : installation depuis la grille')
+sh(f'am force-stop {H}'); sh(f'am start -n {H}/.MainActivity'); time.sleep(8)
+log('touche',touche('Installer Koalapage')); time.sleep(2); photo('3-absente'); log('touche',touche('Installer'))
+for _ in range(20):
+    time.sleep(2); b=touche('Install','INSTALL',paquet='packageinstaller')
+    if b: log('  demande Android, touche',b)
+    if version('com.koala.page')!='absente': break
+time.sleep(2); photo('3-absente-fin'); log('  Koalapage',version('com.koala.page'))
+time.sleep(2); touche('Fermer'); time.sleep(2); log('ouverture',touche('Ouvrir Koalants')); time.sleep(4); photo('4-ouverture')
+log('  ecran :',re.findall(r'topResumedActivity=.*',sh('dumpsys activity activities'))[:1])
+log('plantages :',sh('logcat -d -b crash')[-3000:].strip() or 'aucun')

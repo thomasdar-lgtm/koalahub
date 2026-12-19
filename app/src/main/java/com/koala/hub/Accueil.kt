@@ -39,6 +39,9 @@ import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -72,7 +75,9 @@ fun Accueil(
     Box(Modifier.fillMaxSize().fondHub()) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).systemBarsPadding().padding(horizontal = 16.dp).padding(top = 8.dp, bottom = 16.dp)) {
             Row(Modifier.fillMaxWidth().height(52.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(buildAnnotatedString { append("Koala"); withStyle(SpanStyle(color = Jaune)) { append("hub") } }, Modifier.weight(1f), fontSize = 27.sp, fontWeight = FontWeight.Black, letterSpacing = (-.6).sp)
+                Image(painterResource(R.drawable.logo_koalahub), null, Modifier.size(44.dp).clip(RoundedCornerShape(14.dp)).border(1.dp, Trait, RoundedCornerShape(14.dp)))
+                Spacer(Modifier.width(10.dp))
+                Text(buildAnnotatedString { append("Koala"); withStyle(SpanStyle(color = Jaune)) { append("hub") } }, Modifier.weight(1f), maxLines = 1, fontSize = 25.sp, fontWeight = FontWeight.Black, letterSpacing = (-.6).sp)
                 if (edition) Bouton("Terminé") { surEdition(false) }
                 else Box(Modifier.appui(14.dp) { surReglages() }.background(Carte).border(1.dp, Trait, RoundedCornerShape(14.dp)).size(44.dp), contentAlignment = Alignment.Center) {
                     Icon(painterResource(R.drawable.ic_reglages), "Réglages", Modifier.size(21.dp), tint = Doux)
@@ -135,7 +140,7 @@ private fun Consigne() {
 private fun BandeauMaj(maj: List<Etat>, surDetail: () -> Unit, surTout: () -> Unit) {
     Row(Modifier.padding(top = 8.dp).fillMaxWidth().appui(19.dp) { surDetail() }.background(Jaune).padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
         Row(Modifier.padding(start = 2.dp), horizontalArrangement = Arrangement.spacedBy((-13).dp)) {
-            maj.take(3).forEach { e ->
+            maj.take(if (LocalDensity.current.fontScale > 1.15f) 2 else 3).forEach { e ->
                 Image(painterResource(e.app.logo), null, Modifier.size(38.dp).clip(RoundedCornerShape(12.dp)).background(Jaune).padding(2.dp).clip(RoundedCornerShape(10.dp)).background(Nuit), contentScale = ContentScale.Crop)
             }
         }
@@ -192,6 +197,14 @@ private fun Favori(e: Etat, edition: Boolean, modifier: Modifier, long: () -> Un
     }
 }
 
+/** 11 sp, réduit si le nom ne tient pas sous son icône (nom long, police ou affichage agrandis). */
+@Composable
+private fun tailleNom(nom: String): TextUnit {
+    val colonne = (LocalConfiguration.current.screenWidthDp - 32) / 5f
+    val maxi = with(LocalDensity.current) { (colonne * 1.66f / nom.length).dp.toSp() }
+    return if (maxi < 11.sp) maxi else 11.sp
+}
+
 @Composable
 private fun Petite(e: Etat, edition: Boolean, modifier: Modifier, long: () -> Unit, action: () -> Unit) {
     Column(modifier.semantics { contentDescription = libelle(e, edition, false) }.appui(14.dp, long, action).padding(top = 7.dp, bottom = 3.dp), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -206,6 +219,6 @@ private fun Petite(e: Etat, edition: Boolean, modifier: Modifier, long: () -> Un
                 Icon(painterResource(R.drawable.ic_maj), null, Modifier.size(16.dp), tint = Color.White)
             } else if (e.aMettreAJour) Box(Modifier.align(Alignment.TopEnd).offset(4.dp, (-4).dp).size(15.dp).clip(CircleShape).background(Nuit).padding(2.5.dp).clip(CircleShape).background(Jaune))
         }
-        Text(e.app.nom, Modifier.padding(top = 5.dp), color = if (e.presente) Doux else Sourd, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = (-.25).sp, maxLines = 1, softWrap = false, overflow = TextOverflow.Visible)
+        Text(e.app.nom, Modifier.padding(top = 5.dp), color = if (e.presente) Doux else Sourd, fontSize = tailleNom(e.app.nom), fontWeight = FontWeight.Bold, letterSpacing = (-.25).sp, maxLines = 1, softWrap = false, overflow = TextOverflow.Visible)
     }
 }
