@@ -26,7 +26,11 @@ def source(p): return (re.search(r'installerPackageName=(\S+)',sh(f'dumpsys pack
 H='com.koala.hub'; A='com.koala.ants'; B='com.koala.air'
 def etat(): log('  Koalants',version(A),'('+source(A)+')','| Koalair',version(B),'('+source(B)+')')
 def tour(nom, attendues):
-    sh(f'am force-stop {H}'); sh(f'am start -n {H}/.MainActivity'); time.sleep(12); photo(nom+'-accueil')
+    sh(f'am force-stop {H}'); sh(f'am start -n {H}/.MainActivity'); time.sleep(6)
+    for _ in range(15):
+        if any(t in('Tout installer','Installer') for t,*_ in noeuds()): break
+        time.sleep(3)
+    time.sleep(2); photo(nom+'-accueil')
     log(nom,': touche',touche('Tout installer','Installer')); dem=0; fin=time.time()+150
     while time.time()<fin:
         time.sleep(2); ns=noeuds(); tx=[a for a,*_ in ns]

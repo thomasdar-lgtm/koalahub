@@ -197,11 +197,13 @@ private fun Favori(e: Etat, edition: Boolean, modifier: Modifier, long: () -> Un
     }
 }
 
-/** 11 sp, réduit si le nom ne tient pas sous son icône (nom long, police ou affichage agrandis). */
+/** Même taille pour tous : 11 sp, réduite pour que le nom le plus long tienne sous son icône. */
+private val plusLong = Catalogue.applis.maxOf { it.nom.length }
+
 @Composable
-private fun tailleNom(nom: String): TextUnit {
+private fun tailleNom(): TextUnit {
     val colonne = (LocalConfiguration.current.screenWidthDp - 32) / 5f
-    val maxi = with(LocalDensity.current) { (colonne * 1.66f / nom.length).dp.toSp() }
+    val maxi = with(LocalDensity.current) { (colonne * 1.66f / plusLong).dp.toSp() }
     return if (maxi < 11.sp) maxi else 11.sp
 }
 
@@ -219,6 +221,6 @@ private fun Petite(e: Etat, edition: Boolean, modifier: Modifier, long: () -> Un
                 Icon(painterResource(R.drawable.ic_maj), null, Modifier.size(16.dp), tint = Color.White)
             } else if (e.aMettreAJour) Box(Modifier.align(Alignment.TopEnd).offset(4.dp, (-4).dp).size(15.dp).clip(CircleShape).background(Nuit).padding(2.5.dp).clip(CircleShape).background(Jaune))
         }
-        Text(e.app.nom, Modifier.padding(top = 5.dp), color = if (e.presente) Doux else Sourd, fontSize = tailleNom(e.app.nom), fontWeight = FontWeight.Bold, letterSpacing = (-.25).sp, maxLines = 1, softWrap = false, overflow = TextOverflow.Visible)
+        Text(e.app.nom, Modifier.padding(top = 5.dp), color = if (e.presente) Doux else Sourd, fontSize = tailleNom(), fontWeight = FontWeight.Bold, letterSpacing = (-.25).sp, maxLines = 1, softWrap = false, overflow = TextOverflow.Visible)
     }
 }
