@@ -66,7 +66,7 @@ object Maj {
                 // Installations restées en plan lors d'un passage précédent
                 withContext(Dispatchers.IO) {
                     val pi = ctx.packageManager.packageInstaller
-                    runCatching { pi.mySessions.forEach { s -> runCatching { pi.abandonSession(s.sessionId) } } }
+                    runCatching { pi.mySessions.forEach { s -> abandonner(pi, s.sessionId) } }
                 }
                 for (e in file) {
                     val f = File(ctx.cacheDir, "${e.app.id}.apk")
@@ -177,19 +177,31 @@ object Maj {
                     s.commit(retour.intentSender)
                 }
             }
-            // Jamais d'attente sans fin : 2 minutes sans nouvelles, 10 si Android attend une confirmation
-            var tours = 0
-            while (true) {
-                withTimeoutOrNull(1000) { attente.await() }?.let { return it }
-                tours++
-                val confirme = lignes.any { it.app.id == app.id && it.etape == Etape.CONFIRMER }
-                if (confirme && tours > 600) return PackageInstaller.STATUS_FAILURE_ABORTED to ""
-                if (!confirme && tours > 120) return PackageInstaller.STATUS_FAILURE to "sans réponse"
-            }
+            return attendre(app, attente)
         } finally {
             resultats.remove(id)
-            runCatching { pi.abandonSession(id) }
+            abandonner(pi, id)
         }
+    }
+
+    /** Jamais d'attente sans fin : 2 minutes sans nouvelles, 10 si Android attend une confirmation. */
+    private suspend fun attendre(app: App, attente: CompletableDeferred<Pair<Int, String>>): Pair<Int, String> {
+        var resultat: Pair<Int, String>? = null
+        var tours = 0
+        while (resultat == null) {
+            resultat = withTimeoutOrNull(1000) { attente.await() }
+            if (resultat != null) break
+            tours++
+            val confirme = lignes.any { it.app.id == app.id && it.etape == Etape.CONFIRMER }
+            if (confirme && tours > 600) resultat = PackageInstaller.STATUS_FAILURE_ABORTED to ""
+            else if (!confirme && tours > 120) resultat = PackageInstaller.STATUS_FAILURE to "sans réponse"
+        }
+        return resultat!!
+    }
+
+    /** Une session terminée n'existe plus : Android répond alors par une erreur, sans conséquence. */
+    private fun abandonner(pi: PackageInstaller, id: Int) {
+        try { pi.abandonSession(id) } catch (_: Exception) {}
     }
 
     internal fun recevoir(c: Context, i: Intent) {
