@@ -42,6 +42,7 @@ object Catalogue {
         App("koalaclean", "Koalaclean", R.drawable.logo_koalaclean, "koalaclean", "com.koala.clean", "Koalaclean.apk"),
         App("koalapage", "Koalapage", R.drawable.logo_koalapage, "koalapage", "com.koala.page", "Koalapage.apk"),
         App("koalastudio", "Koalastudio", R.drawable.logo_koalastudio, "koalastudio", "com.koala.studio", "Koalastudio.apk"),
+        App("koalazap", "Koalazap", R.drawable.logo_koalazap, "koalazap", "com.koala.zap", "Koalazap.apk"),
         App("palworld", "Palworld", R.drawable.logo_palworld, "guide-palworld", web = "$PAGES/guide-palworld/"),
         App("koackpit", "Koackpit", R.drawable.logo_koackpit, "koackpit", "com.koala.koackpit.phone", "KoackpitTelephone.apk", fichierVersion = "KoackpitTelephone.txt"),
     )
