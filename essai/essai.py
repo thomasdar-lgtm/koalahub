@@ -26,6 +26,9 @@ def source(p): return (re.search(r'installerPackageName=(\S+)',sh(f'dumpsys pack
 H='com.koala.hub'; A='com.koala.ants'; B='com.koala.air'
 def etat(): log('  Koalants',version(A),'('+source(A)+')','| Koalair',version(B),'('+source(B)+')')
 def tour(nom, attendues):
+    for _ in range(10):
+        if not touche('Wait','Close app'): break
+        log('  telephone virtuel fige, on attend'); time.sleep(8)
     sh(f'am force-stop {H}'); sh(f'am start -n {H}/.MainActivity'); time.sleep(6)
     for _ in range(15):
         if any(t in('Tout installer','Installer') for t,*_ in noeuds()): break
@@ -33,7 +36,7 @@ def tour(nom, attendues):
     time.sleep(2); photo(nom+'-accueil')
     log(nom,': touche',touche('Tout installer','Installer')); dem=0; fin=time.time()+150
     while time.time()<fin:
-        time.sleep(2); ns=noeuds(); tx=[a for a,*_ in ns]
+        time.sleep(2); touche('Wait'); ns=noeuds(); tx=[a for a,*_ in ns]
         if any('packageinstaller' in p for _,_,p,_ in ns):
             photo(nom+'-demande'); b=touche('Update','Install','UPDATE','INSTALL','Update anyway','Done','DONE',paquet='packageinstaller')
             if b and b.upper()=='DONE': log('  ecran de fin, touche',b); time.sleep(2)
@@ -52,7 +55,7 @@ tour('2-fois-suivantes',0)
 log('Installateur du telephone (secours), comme sur un telephone qui refuse la methode silencieuse')
 log(sh(f'pm uninstall {A}').strip(), sh(f'pm uninstall {B}').strip())
 log(adb('install','ants.apk')); log(adb('install','air.apk')); sh(f'am force-stop {H}')
-log(adb('root')); time.sleep(5); P=f'/data/data/{H}/shared_prefs/hub.xml'
+log(adb('root')); time.sleep(5); adb('wait-for-device'); time.sleep(20); P=f'/data/data/{H}/shared_prefs/hub.xml'
 sh(f"sed -i 's#</map>#<boolean name=\"classique\" value=\"true\" /></map>#' {P}"); log('  reglage pose :','classique' in sh(f'cat {P}')); etat()
 tour('2b-secours',2)
 sh(f"sed -i 's#<boolean name=\"classique\" value=\"true\" />##' {P}")

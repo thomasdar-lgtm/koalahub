@@ -21,6 +21,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import java.io.File
 import java.io.IOException
 
@@ -62,6 +63,11 @@ object Maj {
         runCatching { ctx.startForegroundService(Intent(ctx, MajService::class.java)) }
         portee.launch {
             try {
+                // Installations restées en plan lors d'un passage précédent
+                withContext(Dispatchers.IO) {
+                    val pi = ctx.packageManager.packageInstaller
+                    runCatching { pi.mySessions.forEach { s -> runCatching { pi.abandonSession(s.sessionId) } } }
+                }
                 for (e in file) {
                     val f = File(ctx.cacheDir, "${e.app.id}.apk")
                     try { une(ctx, e, f) }
@@ -170,7 +176,15 @@ object Maj {
                     s.commit(retour.intentSender)
                 }
             }
-            return attente.await()
+            // Jamais d'attente sans fin : 2 minutes sans nouvelles, 10 si Android attend une confirmation
+            var tours = 0
+            while (true) {
+                withTimeoutOrNull(1000) { attente.await() }?.let { return it }
+                tours++
+                val confirme = lignes.any { it.app.id == app.id && it.etape == Etape.CONFIRMER }
+                if (confirme && tours > 600) return PackageInstaller.STATUS_FAILURE_ABORTED to ""
+                if (!confirme && tours > 120) return PackageInstaller.STATUS_FAILURE to "sans réponse"
+            }
         } finally {
             resultats.remove(id)
             runCatching { pi.abandonSession(id) }
