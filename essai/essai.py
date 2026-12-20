@@ -69,4 +69,5 @@ for _ in range(20):
 time.sleep(2); photo('3-absente-fin'); log('  Koalapage',version('com.koala.page'))
 time.sleep(2); touche('Fermer'); time.sleep(2); log('ouverture',touche('Ouvrir Koalants')); time.sleep(4); photo('4-ouverture')
 log('  ecran :',re.findall(r'topResumedActivity=.*',sh('dumpsys activity activities'))[:1])
+log('erreurs :',sh('logcat -d -s Koalahub:E')[-6000:].strip() or 'aucune')
 log('plantages :',sh('logcat -d -b crash')[-3000:].strip() or 'aucun')

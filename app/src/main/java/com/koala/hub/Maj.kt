@@ -72,6 +72,7 @@ object Maj {
                     val f = File(ctx.cacheDir, "${e.app.id}.apk")
                     try { une(ctx, e, f) }
                     catch (x: Exception) {
+                        android.util.Log.e("Koalahub", "Installation de ${e.app.nom}", x)
                         poser(e.app) { it.copy(etape = Etape.ERREUR, message = if (x is IOException) "Téléchargement impossible" else "Installation impossible") }
                     } finally { f.delete() }
                     Hub.relire(ctx)
