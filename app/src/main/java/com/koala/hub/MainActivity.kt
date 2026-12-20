@@ -19,6 +19,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
@@ -96,7 +97,9 @@ class MainActivity : ComponentActivity() {
         autorise = Maj.autorise(this)
         Notifs.effacerNouveau(this)
         aReprendre?.let { r -> aReprendre = null; if (autorise) installer(r) }
-        if (System.currentTimeMillis() - Hub.verifieLe > 10 * 60_000) verifier(false)
+        // Une appli ajoutée par une mise à jour de Koalahub n'a pas encore de version connue : on vérifie sans attendre
+        val inconnue = Hub.etats.any { it.app.apk != null && it.derniere == null }
+        if (inconnue || System.currentTimeMillis() - Hub.verifieLe > 10 * 60_000) verifier(false)
     }
 
     override fun onPause() { Maj.visible = false; super.onPause() }
@@ -113,7 +116,7 @@ class MainActivity : ComponentActivity() {
 
     private fun toucher(e: Etat) {
         if (!e.presente) {
-            if (e.derniere != null) proposer(listOf(e.app.id)) else dire("Recherche de ${e.app.nom} en cours, réessaie dans un instant")
+            if (e.derniere != null) proposer(listOf(e.app.id)) else chercherPuisProposer(e.app)
         } else if (!Hub.ouvrir(this, e.app)) dire("${e.app.nom} ne peut pas s'ouvrir")
     }
 
@@ -128,6 +131,17 @@ class MainActivity : ComponentActivity() {
         proposees = ids
         Maj.lancer(this, ids.mapNotNull { id -> Hub.etats.find { it.app.id == id } })
         vue = Vue.MAJ
+    }
+
+    /** Version pas encore connue : on la cherche, puis on propose l'installation sans que Thomas ait à retoucher. */
+    private fun chercherPuisProposer(app: App) {
+        dire("Recherche de ${app.nom}…")
+        lifecycleScope.launch {
+            while (Hub.verifie) delay(200)
+            fun connue() = Hub.etats.find { it.app.id == app.id }?.derniere != null
+            if (!connue()) Hub.verifier(this@MainActivity)
+            if (connue()) proposer(listOf(app.id)) else dire("${app.nom} introuvable, regarde ta connexion")
+        }
     }
 
     private fun verifier(dire: Boolean) {

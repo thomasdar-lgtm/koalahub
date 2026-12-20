@@ -70,4 +70,8 @@ time.sleep(2); photo('3-absente-fin'); log('  Koalapage',version('com.koala.page
 time.sleep(2); touche('Fermer'); time.sleep(2); log('ouverture',touche('Ouvrir Koalants')); time.sleep(4); photo('4-ouverture')
 log('  ecran :',re.findall(r'topResumedActivity=.*',sh('dumpsys activity activities'))[:1])
 log('erreurs :',sh('logcat -d -s Koalahub:E')[-6000:].strip() or 'aucune')
+log('Appli ajoutee au catalogue, verification faite il y a un instant')
+subprocess.run(['adb','root']); time.sleep(4); sh(f'am force-stop {H}')
+X=f'/data/data/{H}/shared_prefs/hub.xml'; sh(f"sed -i '/_koalazap/d' {X}"); log('  version connue apres effacement :', 'koalazap' in sh(f'cat {X}'))
+sh(f'am start -n {H}/.MainActivity'); time.sleep(1.5); log('touche',touche('Installer Koalazap')); time.sleep(7); photo('5-nouvelle'); log('  textes :',[t for t,*_ in noeuds() if t][:8])
 log('plantages :',sh('logcat -d -b crash')[-3000:].strip() or 'aucun')
