@@ -28,7 +28,7 @@ object Hub {
 
     fun prefs(c: Context): SharedPreferences = c.applicationContext.getSharedPreferences("hub", Context.MODE_PRIVATE)
 
-    private fun versionInstallee(c: Context, paquet: String) =
+    internal fun versionInstallee(c: Context, paquet: String) =
         runCatching { c.packageManager.getPackageInfo(paquet, 0).versionName }.getOrNull()
 
     /** Relit les favoris, les applis installées et les dernières versions connues. */

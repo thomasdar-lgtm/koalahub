@@ -35,8 +35,9 @@ def tour(nom, attendues):
     while time.time()<fin:
         time.sleep(2); ns=noeuds(); tx=[a for a,*_ in ns]
         if any('packageinstaller' in p for _,_,p,_ in ns):
-            photo(nom+'-demande'); b=touche('Update','Install','UPDATE','INSTALL','Update anyway',paquet='packageinstaller')
-            if b: dem+=1; log('  demande Android, touche',b); time.sleep(4)
+            photo(nom+'-demande'); b=touche('Update','Install','UPDATE','INSTALL','Update anyway','Done','DONE',paquet='packageinstaller')
+            if b and b.upper()=='DONE': log('  ecran de fin, touche',b); time.sleep(2)
+            elif b: dem+=1; log('  demande Android, touche',b); time.sleep(4)
             else: log('  ecran Android sans bouton connu',[t for t in tx if t])
         elif any(t in ("C'est à jour","Terminé","C&apos;est à jour","C&#39;est à jour") for t in tx): break
     photo(nom+'-fin'); log('  textes :',[t for t in tx if t][:14]); log('  demandes :',dem,'attendues :',attendues); etat(); return dem
@@ -48,6 +49,13 @@ log('Remise des anciennes versions, comme si Koalahub les avait installees')
 log(sh(f'pm uninstall {A}').strip(), sh(f'pm uninstall {B}').strip())
 log(adb('install','-i',H,'ants.apk')); log(adb('install','-i',H,'air.apk')); etat()
 tour('2-fois-suivantes',0)
+log('Installateur du telephone (secours), comme sur un telephone qui refuse la methode silencieuse')
+log(sh(f'pm uninstall {A}').strip(), sh(f'pm uninstall {B}').strip())
+log(adb('install','ants.apk')); log(adb('install','air.apk')); sh(f'am force-stop {H}')
+log(adb('root')); time.sleep(5); P=f'/data/data/{H}/shared_prefs/hub.xml'
+sh(f"sed -i 's#</map>#<boolean name=\"classique\" value=\"true\" /></map>#' {P}"); log('  reglage pose :','classique' in sh(f'cat {P}')); etat()
+tour('2b-secours',2)
+sh(f"sed -i 's#<boolean name=\"classique\" value=\"true\" />##' {P}")
 log('Appli absente : installation depuis la grille')
 sh(f'am force-stop {H}'); sh(f'am start -n {H}/.MainActivity'); time.sleep(8)
 log('touche',touche('Installer Koalapage')); time.sleep(2); photo('3-absente'); log('touche',touche('Installer'))

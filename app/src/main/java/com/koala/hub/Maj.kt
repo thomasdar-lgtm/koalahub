@@ -9,6 +9,7 @@ import android.content.pm.PackageInstaller
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.provider.Settings
+import androidx.core.content.FileProvider
 import androidx.core.content.IntentCompat
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -39,6 +40,9 @@ object Maj {
     private val portee = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val resultats = HashMap<Int, CompletableDeferred<Pair<Int, String>>>()
     private var demande: Intent? = null
+    /** Vrai dès que la demande d'Android a été affichée ; remis à faux pour chaque appli. */
+    private var ouverte = false
+    private var quittee = false
 
     fun autorise(c: Context) = c.packageManager.canRequestPackageInstalls()
 
@@ -87,7 +91,16 @@ object Maj {
         if (recu != e.app.paquet) throw IllegalStateException("Fichier inattendu : $recu")
         poser(e.app) { it.copy(etape = Etape.INSTALLE, avance = 1f) }
 
+        // Certains téléphones refusent l'installation silencieuse : on passe alors par l'installateur du téléphone
+        val prefs = Hub.prefs(c)
+        if (prefs.getBoolean("classique", false)) return classique(c, e, f)
         val (statut, detail) = installer(c, e.app, f)
+        if (secours(statut)) {
+            if ("INTERNAL_ERROR" in detail) prefs.edit().putBoolean("classique", true).commit()
+            // L'installation a parfois lieu malgré l'erreur annoncée
+            repeat(6) { if (aJour(c, e)) return poser(e.app) { it.copy(etape = Etape.FINI) }; delay(500) }
+            return classique(c, e, f)
+        }
         poser(e.app) {
             when (statut) {
                 PackageInstaller.STATUS_SUCCESS -> it.copy(etape = Etape.FINI)
@@ -97,6 +110,40 @@ object Maj {
                 else -> it.copy(etape = Etape.ERREUR, message = "Installation impossible" + if (detail.isBlank()) "" else " (${detail.take(60)})")
             }
         }
+    }
+
+    /** Échecs où l'installateur du téléphone peut réussir là où la méthode silencieuse a échoué. */
+    internal fun secours(statut: Int) = statut !in setOf(
+        PackageInstaller.STATUS_SUCCESS, PackageInstaller.STATUS_FAILURE_ABORTED,
+        PackageInstaller.STATUS_FAILURE_CONFLICT, PackageInstaller.STATUS_FAILURE_STORAGE, PackageInstaller.STATUS_FAILURE_INCOMPATIBLE,
+    )
+
+    private fun aJour(c: Context, e: Etat) =
+        Hub.versionInstallee(c, e.app.paquet!!)?.let { !Versions.plusRecente(e.derniere!!, it) } ?: false
+
+    /**
+     * Installateur du téléphone, une confirmation par appli. Il ne renvoie pas de résultat fiable :
+     * on surveille la version installée, et on abandonne si l'utilisateur revient sans avoir installé.
+     */
+    private suspend fun classique(c: Context, e: Etat, f: File) {
+        demande = Intent(Intent.ACTION_VIEW)
+            .setDataAndType(FileProvider.getUriForFile(c, "${c.packageName}.fichiers", f), "application/vnd.android.package-archive")
+            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+        ouverte = false; quittee = false
+        poser(e.app) { it.copy(etape = Etape.CONFIRMER) }
+        var attente = 0; var retour = 0
+        try {
+            while (attente < 20 * 60) { // 10 minutes
+                if (aJour(c, e)) return poser(e.app) { it.copy(etape = Etape.FINI) }
+                if (!ouverte) {
+                    // Android n'affiche la demande que si Koalahub est à l'écran
+                    if (visible) confirmer(c) else if (attente == 8) Notifs.confirmation(c, e.app)
+                } else if (!visible) { quittee = true; retour = 0 }
+                else if (quittee && ++retour > 16) break
+                delay(500); attente++
+            }
+            poser(e.app) { it.copy(etape = Etape.ANNULE) }
+        } finally { demande = null; Notifs.confirmation(c, null) }
     }
 
     @SuppressLint("RequestInstallPackagesPolicy")
@@ -145,6 +192,7 @@ object Maj {
 
     /** Affiche (ou réaffiche) la demande d'installation d'Android. */
     fun confirmer(c: Context) {
+        ouverte = true; quittee = false
         demande?.let { d -> runCatching { c.startActivity(d) } }
     }
 

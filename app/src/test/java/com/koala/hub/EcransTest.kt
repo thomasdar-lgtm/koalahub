@@ -71,6 +71,11 @@ class EcransTest {
         photo("8-reglages")
     }
 
+    @Test fun secours() {
+        assertTrue(Maj.secours(android.content.pm.PackageInstaller.STATUS_FAILURE)); assertTrue(Maj.secours(android.content.pm.PackageInstaller.STATUS_FAILURE_BLOCKED))
+        assertFalse(Maj.secours(android.content.pm.PackageInstaller.STATUS_SUCCESS)); assertFalse(Maj.secours(android.content.pm.PackageInstaller.STATUS_FAILURE_ABORTED))
+    }
+
     @Test fun versions() {
         assertTrue(Versions.plusRecente("1.22.0", "1.9.9")); assertFalse(Versions.plusRecente("2.51", "2.51")); assertFalse(Versions.plusRecente("1.0", "1.0.1"))
         assertEquals("1.0.0", Versions.numero("apk-1.0.0")); assertEquals("2.51", Versions.numero("v2.51"))
