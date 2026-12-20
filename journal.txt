@@ -1,0 +1,56 @@
+Android 15
+hub Performing Streamed Install
+Success
+ants (telephone) Performing Streamed Install
+Success
+air (telephone) Performing Streamed Install
+Success
+  Koalants 1.3.0 (null) | Koalair 0.7.2 (null)
+  telephone virtuel fige, on attend
+1-premiere-fois : touche Tout installer
+  demande Android, touche Update
+  demande Android, touche Update
+  textes : ["C'est à jour", 'Koalair', '0.7.3', 'Fiabilisation du mode nuit auto (journal, alertes batterie/alarmes, reprogrammation)', 'Installée', 'Koalants', '1.3.1', 'Logo de Thomas (icône + appli)', 'Installée', 'Fermer']
+  demandes : 2 attendues : 2
+  Koalants 1.3.1 (com.koala.hub) | Koalair 0.7.3 (com.koala.hub)
+Remise des anciennes versions, comme si Koalahub les avait installees
+Success Success
+Performing Streamed Install
+Success
+Performing Streamed Install
+Success
+  Koalants 1.3.0 (com.koala.hub) | Koalair 0.7.2 (com.koala.hub)
+2-fois-suivantes : touche Tout installer
+  textes : ["C'est à jour", 'Koalair', '0.7.3', 'Fiabilisation du mode nuit auto (journal, alertes batterie/alarmes, reprogrammation)', 'Installée', 'Koalants', '1.3.1', 'Logo de Thomas (icône + appli)', 'Installée', 'Fermer']
+  demandes : 0 attendues : 0
+  Koalants 1.3.1 (com.koala.hub) | Koalair 0.7.3 (com.koala.hub)
+Installateur du telephone (secours), comme sur un telephone qui refuse la methode silencieuse
+Success Success
+Performing Streamed Install
+Success
+Performing Streamed Install
+Success
+
+  reglage pose : True
+  Koalants 1.3.0 (null) | Koalair 0.7.2 (null)
+2b-secours : touche Tout installer
+  demande Android, touche Update
+  ecran de fin, touche Done
+  demande Android, touche Update
+  ecran de fin, touche Done
+  textes : ["C'est à jour", 'Koalair', '0.7.3', 'Fiabilisation du mode nuit auto (journal, alertes batterie/alarmes, reprogrammation)', 'Installée', 'Koalants', '1.3.1', 'Logo de Thomas (icône + appli)', 'Installée', 'Fermer']
+  demandes : 2 attendues : 2
+  Koalants 1.3.1 (com.google.android.packageinstaller) | Koalair 0.7.3 (com.google.android.packageinstaller)
+Appli absente : installation depuis la grille
+touche Installer Koalapage
+touche Installer
+  demande Android, touche Install
+  Koalapage 1.0.0
+ouverture Ouvrir Koalants
+  ecran : ['topResumedActivity=ActivityRecord{d07f726 u0 com.koala.ants/.MainActivity t17}']
+erreurs : aucune
+Appli ajoutee au catalogue, verification faite il y a un instant
+  version connue apres effacement : False
+touche Installer Koalazap
+  textes : ['1 mise à jour', 'Koalazap', '0.1.1', 'Installer']
+plantages : aucun
