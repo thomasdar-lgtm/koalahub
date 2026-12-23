@@ -61,6 +61,20 @@ object Versions {
         return version?.takeIf { it.isNotEmpty() }?.let { etiquette to it }
     }
 
+    /** Vrai si le fichier est joint à la publication (il peut arriver après elle, ou jamais si sa compilation a échoué). */
+    fun present(app: App, etiquette: String, fichier: String): Boolean {
+        val c = ouvrir(adresse(app, etiquette, fichier))
+        c.instanceFollowRedirects = false
+        c.requestMethod = "HEAD"
+        try {
+            return when (c.responseCode) {
+                in 200..399 -> true
+                404 -> false
+                else -> throw IOException("HTTP ${c.responseCode}")
+            }
+        } finally { c.disconnect() }
+    }
+
     fun adresse(app: App, etiquette: String, fichier: String) = "$GITHUB/${app.depot}/releases/download/$etiquette/$fichier"
 
     /** Ce qui change, d'après le message de la version publiée. Vide si indisponible. */

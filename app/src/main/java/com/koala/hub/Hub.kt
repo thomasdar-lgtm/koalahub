@@ -70,6 +70,12 @@ object Hub {
                     trouves.map { (a, r) ->
                         async {
                             val (etiquette, version) = r.getOrNull() ?: return@async
+                            // Publication sans APK Android : on garde la version précédente
+                            if (a.apk != null && runCatching { Versions.present(a, etiquette, a.apk) }.getOrDefault(true) == false) {
+                                val avant = p.getString("etiquette_${a.id}", null)
+                                if (avant == etiquette) synchronized(e) { e.remove("version_${a.id}").remove("etiquette_${a.id}").remove("note_${a.id}") }
+                                return@async
+                            }
                             val installee = a.paquet?.let { versionInstallee(c, it) }
                             val connue = p.getString("etiquette_${a.id}", null) == etiquette && p.getString("note_${a.id}", "") != ""
                             val note = if (connue) null
