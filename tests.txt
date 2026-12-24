@@ -1,0 +1,11 @@
+<testsuite name="com.koala.hub.EcransTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-24T15:25:42.198Z" hostname="ip-10-0-136-17" time="16.299">
+<testcase name="versions"
+<testcase name="enCours"
+<testcase name="ajouterEtEnlever"
+<testcase name="avecFavoris"
+<testcase name="premierLancement"
+<testcase name="reglages"
+<testcase name="policeAgrandie"
+<testcase name="troisFavoris"
+<testcase name="proposition"
+<testcase name="secours"
