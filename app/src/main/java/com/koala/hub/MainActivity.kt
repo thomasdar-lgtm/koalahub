@@ -57,6 +57,8 @@ class MainActivity : ComponentActivity() {
                         surDetail = { proposer(aMettreAJour()) },
                         surToutInstaller = { installer(aMettreAJour()) },
                         surReglages = { vue = Vue.REGLAGES },
+                        surVerifier = { verifier(true) },
+                        recherche = Hub.verifie,
                     )
                     Panneau(vue == Vue.MAJ, ::fermer) {
                         val lignes = Maj.lignes.ifEmpty {

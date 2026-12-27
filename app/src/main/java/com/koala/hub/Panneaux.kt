@@ -142,8 +142,7 @@ fun PanneauReglages(version: String, verifieLe: String, verifie: Boolean, notifs
         Switch(notifs, surNotifs, colors = SwitchDefaults.colors(checkedTrackColor = Jaune, checkedThumbColor = Nuit, uncheckedTrackColor = Nuit, uncheckedBorderColor = Trait, uncheckedThumbColor = Sourd))
     }
     if (!autorise) Reglage("Autoriser les installations", "Android le demande une seule fois") { Bouton("Autoriser", fond = Color(0xFF253661), encre = Color.White, taille = 13.sp, action = surAutoriser) }
-    Text(verifieLe, Modifier.padding(top = 10.dp, bottom = 10.dp), color = Sourd, fontSize = 13.sp)
-    Bouton(if (verifie) "Recherche en cours…" else "Rechercher les mises à jour", Modifier.fillMaxWidth(), taille = 16.sp, hauteur = 56.dp, action = surVerifier)
+    Text(if (verifie) "Recherche en cours…" else verifieLe, Modifier.padding(top = 10.dp), color = Sourd, fontSize = 13.sp)
 }
 
 @Composable

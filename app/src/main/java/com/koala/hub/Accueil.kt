@@ -1,5 +1,12 @@
 package com.koala.hub
 
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.ui.draw.rotate
+
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -66,6 +73,8 @@ fun Accueil(
     surDetail: () -> Unit,
     surToutInstaller: () -> Unit,
     surReglages: () -> Unit,
+    surVerifier: () -> Unit = {},
+    recherche: Boolean = false,
 ) {
     val maj = etats.filter { it.aMettreAJour }
     val grille = etats.filter { it.app.id != Catalogue.hub.id }
@@ -79,7 +88,15 @@ fun Accueil(
                 Spacer(Modifier.width(10.dp))
                 Text(buildAnnotatedString { append("Koala"); withStyle(SpanStyle(color = Jaune)) { append("hub") } }, Modifier.weight(1f), maxLines = 1, fontSize = 25.sp, fontWeight = FontWeight.Black, letterSpacing = (-.6).sp)
                 if (edition) Bouton("Terminé") { surEdition(false) }
-                else Box(Modifier.appui(14.dp) { surReglages() }.background(Carte).border(1.dp, Trait, RoundedCornerShape(14.dp)).size(44.dp), contentAlignment = Alignment.Center) {
+                else {
+                    val tour = rememberInfiniteTransition(label = "recherche")
+                    val angle by tour.animateFloat(0f, 360f, infiniteRepeatable(tween(900, easing = LinearEasing)), label = "angle")
+                    Box(Modifier.appui(14.dp) { if (!recherche) surVerifier() }.background(Carte).border(1.dp, Trait, RoundedCornerShape(14.dp)).size(44.dp), contentAlignment = Alignment.Center) {
+                        Icon(painterResource(R.drawable.ic_actualiser), if (recherche) "Recherche en cours" else "Rechercher les mises à jour", Modifier.size(21.dp).rotate(if (recherche) angle else 0f), tint = if (recherche) Jaune else Doux)
+                    }
+                    Spacer(Modifier.width(8.dp))
+                }
+                if (!edition) Box(Modifier.appui(14.dp) { surReglages() }.background(Carte).border(1.dp, Trait, RoundedCornerShape(14.dp)).size(44.dp), contentAlignment = Alignment.Center) {
                     Icon(painterResource(R.drawable.ic_reglages), "Réglages", Modifier.size(21.dp), tint = Doux)
                 }
             }

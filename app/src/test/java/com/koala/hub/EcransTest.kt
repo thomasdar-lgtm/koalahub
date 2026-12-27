@@ -35,6 +35,13 @@ class EcransTest {
     private var touchee: String? = null
     @Composable private fun accueil() = Accueil(etats, favoris, edition, { edition = it }, { touchee = it.app.id }, { a -> favoris = if (a.id in favoris) favoris - a.id else favoris + a.id }, {}, {}, {})
 
+    @Test fun boutonRecherche() {
+        var cherche = 0
+        r.setContent { HubTheme { Accueil(etats, favoris, false, {}, {}, {}, {}, {}, {}, { cherche++ }) } }
+        r.onNodeWithContentDescription("Rechercher les mises à jour").performClick()
+        assertEquals(1, cherche)
+        photo("0-bouton-recherche")
+    }
     @Test fun premierLancement() { r.setContent { HubTheme { accueil() } }; photo("1-premier-lancement") }
     @Test fun avecFavoris() { favoris = listOf("koalagenda", "pokoalashop", "koalacolis", "koalanotes"); r.setContent { HubTheme { accueil() } }; photo("2-accueil") }
     @Test fun troisFavoris() { favoris = listOf("kbg", "koalatv", "koalants"); r.setContent { HubTheme { accueil() } }; photo("3-trois-favoris") }
