@@ -90,7 +90,7 @@ fun PanneauMaj(lignes: List<Ligne>, enCours: Boolean, surUne: (App) -> Unit, sur
     }
     Spacer(Modifier.height(12.dp))
     if (!commence) Bouton(if (lignes.size == 1) "Installer" else "Tout installer", Modifier.fillMaxWidth(), taille = 17.sp, hauteur = 56.dp, action = surTout)
-    else Bouton(if (enCours) "Continuer en arrière-plan" else "Fermer", Modifier.fillMaxWidth(), taille = 17.sp, hauteur = 56.dp, action = surFermer)
+    else if (!enCours) Bouton("Fermer", Modifier.fillMaxWidth(), taille = 17.sp, hauteur = 56.dp, action = surFermer)
 }
 
 @Composable
