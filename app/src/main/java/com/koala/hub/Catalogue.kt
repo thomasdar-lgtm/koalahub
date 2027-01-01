@@ -47,6 +47,7 @@ object Catalogue {
         App("koalabri", "Koalabri", R.drawable.logo_koalabri, "koalabri", "com.koala.abri", "Koalabri.apk"),
         // jeu : se met à jour tout seul, pas de publication à installer
         App("koalande", "Koalande", R.drawable.logo_koalande, "koalande", "com.koala.barthes"),
+        App("koalaquarium", "Koalaquarium", R.drawable.logo_koalaquarium, "koalaquarium", "com.koala.quarium", "Koalaquarium.apk", fichierVersion = "Koalaquarium.txt"),
         App("palworld", "Palworld", R.drawable.logo_palworld, "guide-palworld", web = "$PAGES/guide-palworld/"),
         App("koackpit", "Koackpit", R.drawable.logo_koackpit, "koackpit", "com.koala.koackpit.phone", "KoackpitTelephone.apk", fichierVersion = "KoackpitTelephone.txt"),
     )

@@ -7,3 +7,4 @@
 - À chaque version : monter `versionCode` et `versionName` ; un push sur `main` compile et publie. Comptes rendus et captures : branche `build-logs`.
 - `essai/` + workflow « Essai » : vrai essai d'installation sur un téléphone virtuel, à lancer à la main (branche `essai-logs`).
 - Branche `koalande` : ajout du jeu Koalande (logo + ligne du catalogue), à fusionner dans `main` avec la prochaine vraie version de Koalahub (pas de version rien que pour ça, à cause de Play Protect).
+- Branche `koalaquarium` (contient déjà `koalande`) : ajout du jeu Koalaquarium, à fusionner dans `main` à la même occasion. `Koalaquarium.txt` = version de l'enveloppe Android seulement, le jeu se met à jour tout seul.
