@@ -6,3 +6,4 @@
 - Play Protect a classé Koalahub (seul) comme malveillant : chaque nouvelle version de Koalahub oblige Thomas à désactiver Play Protect le temps de l'installer. Thomas a choisi de garder Koalahub tel quel (déc. 2026) : regrouper les modifications pour publier le moins de versions possible.
 - À chaque version : monter `versionCode` et `versionName` ; un push sur `main` compile et publie. Comptes rendus et captures : branche `build-logs`.
 - `essai/` + workflow « Essai » : vrai essai d'installation sur un téléphone virtuel, à lancer à la main (branche `essai-logs`).
+- Branche `koalande` : ajout du jeu Koalande (logo + ligne du catalogue), à fusionner dans `main` avec la prochaine vraie version de Koalahub (pas de version rien que pour ça, à cause de Play Protect).
